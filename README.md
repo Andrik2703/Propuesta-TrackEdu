@@ -128,3 +128,52 @@ MIT
 
 Andrik2703 - Desarrollador Principal
 
+📱 TrackEdu App
+│
+├── 🔐 LoginScreen
+│   └── Autenticación con email/contraseña
+│
+├── 🏠 DashboardScreen
+│   ├── Resumen diario de asistencia
+│   ├── Gráficas rápidas
+│   └── Últimas alertas
+│
+├── ✅ AttendanceScreen
+│   ├── Lista de estudiantes
+│   ├── Botón "Registrar Asistencia"
+│   ├── Escáner QR (check-in rápido)
+│   └── Estados: Presente, Ausente, Tarde
+│
+├── 🔔 AlertsScreen
+│   ├── Historial de alertas enviadas
+│   ├── Crear nueva alerta (texto + prioridad)
+│   └── Marcar como leída
+│
+└── 📊 StatisticsScreen
+    ├── Asistencia por periodo (día/semana/mes)
+    ├── Tasa de asistencia
+    └── Reportes exportables
+
+mobile/
+├── src/
+│   ├── screens/           # Pantallas
+│   │   ├── LoginScreen.tsx
+│   │   ├── DashboardScreen.tsx
+│   │   ├── AttendanceScreen.tsx
+│   │   ├── AlertsScreen.tsx
+│   │   └── StatisticsScreen.tsx
+│   ├── components/        # Componentes reutilizables
+│   ├── navigation/        # Configuración de navegación
+│   │   └── AppNavigator.tsx
+│   ├── stores/            # Zustand stores
+│   │   ├── authStore.ts
+│   │   ├── attendanceStore.ts
+│   │   └── alertStore.ts
+│   ├── services/          # Servicios API
+│   │   └── api.ts
+│   └── utils/             # Utilidades
+├── assets/                # Recursos estáticos
+├── App.tsx                # Punto de entrada
+├── app.json               # Configuración Expo
+└── package.json           # Dependencias
+
