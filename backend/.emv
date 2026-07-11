@@ -1,0 +1,30 @@
+# Servidor
+PORT=5000
+NODE_ENV=development
+
+# Base de Datos PostgreSQL
+DATABASE_URL="postgresql://postgres:password@localhost:5432/trackedu"
+
+# MongoDB
+MONGODB_URI="mongodb://localhost:27017/trackedu"
+
+# Redis (para BullMQ)
+REDIS_HOST=localhost
+REDIS_PORT=6379
+
+# JWT
+JWT_SECRET="tu_secreto_super_seguro_cambia_esto"
+JWT_EXPIRES_IN="7d"
+
+# n8n Webhook
+N8N_WEBHOOK_URL="http://localhost:5678/webhook"
+
+# Firebase (para notificaciones push)
+FIREBASE_API_KEY="tu_api_key"
+FIREBASE_PROJECT_ID="tu_project_id"
+
+# SMTP (para correos)
+SMTP_HOST="smtp.gmail.com"
+SMTP_PORT=587
+SMTP_USER="tu_correo@gmail.com"
+SMTP_PASS="tu_contraseña_app"
