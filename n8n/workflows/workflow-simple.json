@@ -1,0 +1,148 @@
+{
+  "name": "TrackEdu - Asistencia Simple",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "attendance",
+        "responseMode": "onReceived",
+        "responseData": "{\"status\":\"received\",\"message\":\"✅ Asistencia registrada\"}",
+        "options": {}
+      },
+      "id": "1",
+      "name": "📥 Recibir Asistencia",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.records[0].status}}",
+              "operation": "equals",
+              "value2": "absent"
+            }
+          ]
+        }
+      },
+      "id": "2",
+      "name": "❓ ¿Está Ausente?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:5000/api/alerts",
+        "sendHeaders": true,
+        "sendBody": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "studentId",
+              "value": "={{$json.records[0].studentId}}"
+            },
+            {
+              "name": "message",
+              "value": "🚨 Estudiante {{$json.records[0].studentId}} está AUSENTE"
+            },
+            {
+              "name": "priority",
+              "value": "high"
+            }
+          ]
+        }
+      },
+      "id": "3",
+      "name": "🔔 Crear Alerta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [650, 250]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:5000/api/attendance/log",
+        "sendHeaders": true,
+        "sendBody": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "studentId",
+              "value": "={{$json.records[0].studentId}}"
+            },
+            {
+              "name": "status",
+              "value": "={{$json.records[0].status}}"
+            },
+            {
+              "name": "classId",
+              "value": "={{$json.records[0].classId}}"
+            }
+          ]
+        }
+      },
+      "id": "4",
+      "name": "📝 Registrar Asistencia",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [650, 400]
+    }
+  ],
+  "connections": {
+    "📥 Recibir Asistencia": {
+      "main": [
+        [
+          {
+            "node": "❓ ¿Está Ausente?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "❓ ¿Está Ausente?": {
+      "main": [
+        [
+          {
+            "node": "🔔 Crear Alerta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "📝 Registrar Asistencia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "pinData": {},
+  "versionId": "1",
+  "triggerCount": 0
+}

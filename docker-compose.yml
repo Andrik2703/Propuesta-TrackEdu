@@ -1,0 +1,69 @@
+version: '3.8'
+
+services:
+  # ============================================
+  # PostgreSQL - Base de datos principal
+  # ============================================
+  postgres:
+    image: postgres:15-alpine
+    container_name: trackedu-postgres
+    environment:
+      POSTGRES_USER: trackedu
+      POSTGRES_PASSWORD: trackedu123
+      POSTGRES_DB: trackedu
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./docker/postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - trackedu-network
+
+  # ============================================
+  # Redis - Cola de mensajes
+  # ============================================
+  redis:
+    image: redis:7-alpine
+    container_name: trackedu-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./docker/redis_data:/data
+    restart: unless-stopped
+    networks:
+      - trackedu-network
+
+  # ============================================
+  # n8n - Automatización
+  # ============================================
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: trackedu-n8n
+    environment:
+      - N8N_PORT=5678
+      - N8N_HOST=localhost
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=http://localhost:5678/
+      - N8N_ENCRYPTION_KEY=trackedu_encryption_key_32chars
+      - DB_TYPE=postgresdb
+      - DB_POSTGRESDB_HOST=postgres
+      - DB_POSTGRESDB_PORT=5432
+      - DB_POSTGRESDB_DATABASE=trackedu
+      - DB_POSTGRESDB_USER=trackedu
+      - DB_POSTGRESDB_PASSWORD=trackedu123
+      - N8N_METRICS=true
+    ports:
+      - "5678:5678"
+    volumes:
+      - ./n8n/data:/home/node/.n8n
+      - ./n8n/workflows:/home/node/.n8n/workflows
+    depends_on:
+      - postgres
+      - redis
+    restart: unless-stopped
+    networks:
+      - trackedu-network
+
+networks:
+  trackedu-network:
+    driver: bridge
